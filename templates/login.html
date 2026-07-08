@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Office Management Login</title>
+
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#4b2a7b,#8c52ff,#d7c5ff);
+    overflow:hidden;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:700px;
+    height:700px;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+    left:-180px;
+    top:-180px;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:500px;
+    height:500px;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+    right:-150px;
+    bottom:-150px;
+}
+
+.container{
+    width:1000px;
+    height:580px;
+    display:flex;
+    border-radius:25px;
+    overflow:hidden;
+    background:rgba(255,255,255,.15);
+    backdrop-filter:blur(15px);
+    box-shadow:0 25px 50px rgba(0,0,0,.25);
+    position:relative;
+}
+
+.left{
+    width:55%;
+    color:white;
+    padding:60px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.logo{
+    font-size:34px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.logo span{
+    color:#ffd54f;
+}
+
+.left h1{
+    font-size:40px;
+    margin-bottom:15px;
+}
+
+.left p{
+    font-size:17px;
+    line-height:30px;
+    opacity:.9;
+}
+
+.right{
+    width:45%;
+    background:white;
+    padding:60px 45px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.card{
+    width:100%;
+}
+
+.card h2{
+    color:#4b2a7b;
+    text-align:center;
+    margin-bottom:35px;
+    font-size:34px;
+}
+
+.input-box{
+    margin-bottom:22px;
+}
+
+.input-box label{
+    display:block;
+    margin-bottom:8px;
+    color:#555;
+    font-weight:600;
+}
+
+.input-box input{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#f2f3f7;
+    outline:none;
+    font-size:15px;
+    transition:.3s;
+}
+
+.input-box input:focus{
+    background:#ebe2ff;
+    box-shadow:0 0 0 3px rgba(140,82,255,.25);
+}
+
+.password-box{
+    position:relative;
+    width:100%;
+}
+
+
+.password-box input{
+    width:100%;
+    padding:14px 45px 14px 14px;
+    border:none;
+    border-radius:10px;
+    background:#f2f3f7;
+    outline:none;
+    font-size:15px;
+}
+
+.toggle-password{
+    position:absolute;
+    top:50%;
+    right:15px;
+    transform:translateY(-50%);
+    cursor:pointer;
+    font-size:18px;
+    color:#666;
+    user-select:none;
+}
+
+.toggle-password:hover{
+    color:#5d34a4;
+}
+
+
+.password-box span{
+    position:absolute;
+    right:18px;
+    top:15px;
+    cursor:pointer;
+    font-size:18px;
+}
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    margin:18px 0 30px;
+    font-size:14px;
+}
+
+.options a{
+    text-decoration:none;
+    color:#4b2a7b;
+    font-weight:600;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:#5d34a4;
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#42257a;
+    transform:translateY(-2px);
+}
+
+.footer{
+    margin-top:30px;
+    text-align:center;
+    color:#777;
+    font-size:14px;
+}
+
+@media(max-width:900px){
+
+.container{
+    width:95%;
+    flex-direction:column;
+    height:auto;
+}
+
+.left{
+    width:100%;
+    text-align:center;
+    padding:40px;
+}
+
+.right{
+    width:100%;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left">
+
+      
+
+        <h1>Office Management</h1>
+
+        <p>
+            Securely manage employees, attendance,
+            departments, payroll, reports and office
+            operations from one place.
+        </p>
+
+    </div>
+
+    <div class="right">
+
+        <div class="card">
+
+            <h2>Welcome Back</h2>
+
+            <form method="POST">
+
+                <div class="input-box">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter Username">
+                </div>
+
+              <div class="input-box">
+    <label>Password</label>
+
+    <div class="password-box">
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Enter Password">
+
+        <span class="toggle-password" onclick="togglePassword()">👁</span>
+    </div>
+</div>
+
+                <div class="options">
+                    <label>
+                        <input type="checkbox">
+                        Remember Me
+                    </label>
+
+                    <a href="#">Forgot Password?</a>
+                </div>
+
+                <button id="loginBtn">LOGIN</button>
+
+            </form>
+
+            <div class="footer">
+                © 2026 Office Management System
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function togglePassword(){
+
+    let pass=document.getElementById("password");
+
+    if(pass.type==="password"){
+        pass.type="text";
+    }else{
+        pass.type="password";
+    }
+
+}
+
+document.querySelector("form").addEventListener("submit",function(){
+
+    let btn=document.getElementById("loginBtn");
+
+    btn.innerHTML="Logging in...";
+    btn.disabled=true;
+
+});
+
+</script>
+
+</body>
+</html>
