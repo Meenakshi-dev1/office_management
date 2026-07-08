@@ -8,24 +8,40 @@
 </head>
 <body>
 
-    <div class="sidebar">
-        <h2>Office ERP</h2>
-        <a href="/dashboard" class="active">Dashboard</a>
-        <a href="/masters">System Masters</a>
-        <a href="/transactions">Transactions</a>
-        <a href="/reports">Analytics & Reports</a>
-    </div>
+<div class="sidebar">
+    <h2>Office Management</h2>
 
-    <div class="main-wrapper">
-        <header>
-            <h1>Personal Executive Control Panel</h1>
-            <div style="color: var(--primary-purple); font-weight: 600;">Active Workspace</div>
-        </header>
+    <a href="/dashboard">Dashboard</a>
+    <a href="{{ url_for('bank_master') }}">Bank Master</a>
+    <a href="{{ url_for('customer_master') }}">
+    Customer Master
+</a>
+    <a href="/vendor-master">Vendor Master</a>
+    <a href="/product-master">Product Master</a>
+    <a href="/quotation">Quotation</a>
+    <a href="/invoice">Invoice</a>
+    <a href="/purchase">Purchase</a>
+    <a href="/return">Return</a>
+    <a href="/expense-management">Expense Management</a>
+    <a href="/inventory-management">Inventory Management</a>
+</div>
 
-        <div class="content-container">
-            {% block content %}{% endblock %}
+<div class="main-wrapper">
+
+    {% if show_header %}
+    <header>
+        <h1>Personal Executive Control Panel</h1>
+        <div style="margin-left:15px;color:#6B21A8;font-weight:600;">
+            Active Workspace
         </div>
+    </header>
+    {% endif %}
+
+    <div class="content-container">
+        {% block content %}{% endblock %}
     </div>
+
+</div>
 
 </body>
 </html>

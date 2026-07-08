@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+/* Hide base page header */
+.page-title,
+.workspace-title,
+.active-workspace,
+.page-header-top {
+    display: none !important;
+}
+
+/* Bank Master page */
+.page-header {
+    margin-bottom: 20px;
+}
+
+.page-header h2 {
+    color: #4b1f99;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+
+/* Toolbar */
+.table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    width: 280px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.search-box button {
+    padding: 10px 20px;
+    border: none;
+    background: #5b2aa8;
+    color: white;
+    border-radius: 6px;
+}
+
+
+/* Buttons */
+.action-buttons button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-add {
+    background: #6c2bd9;
+    color:white;
+}
+
+.btn-delete {
+    background:#dc3545;
+    color:white;
+}
+
+
+/* Table */
+.master-table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+.master-table th {
+    background:#5b2aa8;
+    color:white;
+    padding:12px;
+    text-align:center;
+}
+
+.master-table td {
+    padding:12px;
+    border-bottom:1px solid #ddd;
+}
+
+
+/* Footer */
+.table-footer {
+    margin-top:15px;
+    font-weight:600;
+}
+
+.dashboard-header{
+    display:none;
+}
+
+
+</style>
+
+<div class="page-header">
+    <h2>Bank Master</h2>
+</div>
+
+<div class="table-toolbar">
+
+    <div class="search-box">
+        <input type="text" placeholder="Search Bank Name / Account No" id="search">
+        <button type="button">Search</button>
+    </div>
+
+    <div class="action-buttons">
+        <a href="{{ url_for('bank_master_new') }}" class="btn-add">
+    Add New (+)
+</a>
+        <button class="btn-delete">🗑</button>
+    </div>
+
+</div>
+
+<div class="table-responsive">
+    <table class="master-table">
+        <thead>
+            <tr>
+                <th>Bank Name</th>
+                <th>Account No</th>
+                <th>Type</th>
+                <th>Opening Balance</th>
+                <th>Current Balance</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        </tbody>
+
+    </table>
+</div>
+
+<div class="table-footer">
+    Total Records : 0
+</div>
+
+<script>
+function openForm() {
+    document.getElementById("bankForm").style.display = "block";
+}
+
+function closeForm() {
+    document.getElementById("bankForm").style.display = "none";
+}
+
+function clearBank() {
+
+    document.querySelectorAll("#bankForm input").forEach(function(input){
+        input.value = "";
+    });
+
+}
+
+function saveBank() {
+    alert("Save functionality will be added next.");
+}
+</script>
+
+{% endblock %}
