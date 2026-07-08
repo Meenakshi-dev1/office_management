@@ -3,29 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Office Management ERP</title>
+    <title>Office Management</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-
     <div class="sidebar">
-        <h2>Office ERP</h2>
-        <a href="/dashboard" class="active">Dashboard</a>
-        <a href="/masters">System Masters</a>
-        <a href="/transactions">Transactions</a>
-        <a href="/reports">Analytics & Reports</a>
+        <div class="sidebar-header">
+            <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+            <div class="sidebar-logo">
+                <span class="logo-text"><span style="color:#fff">Office</span> <span style="color:#fdc667">Management</span></span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-chart-line"></i></span><span class="nav-label">Dashboard</span></a>
+            <a href="/bank-master" class="nav-item {% if request.path == '/bank-master' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-university"></i></span><span class="nav-label">Bank Master</span></a>
+            <a href="/customer-master" class="nav-item {% if request.path == '/customer-master' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-users"></i></span><span class="nav-label">Customer Master</span></a>
+            <a href="/vendor-master" class="nav-item {% if request.path == '/vendor-master' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-truck"></i></span><span class="nav-label">Vendor Master</span></a>
+            <a href="/product-master" class="nav-item {% if request.path == '/product-master' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-box"></i></span><span class="nav-label">Product Master</span></a>
+            <a href="/quotation" class="nav-item {% if request.path == '/quotation' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-file-alt"></i></span><span class="nav-label">Quotation</span></a>
+            <a href="/invoice" class="nav-item {% if request.path == '/invoice' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-file-invoice-dollar"></i></span><span class="nav-label">Invoice</span></a>
+            <a href="/purchase" class="nav-item {% if request.path == '/purchase' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-shopping-cart"></i></span><span class="nav-label">Purchase</span></a>
+            <a href="/return" class="nav-item {% if request.path == '/return' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-undo-alt"></i></span><span class="nav-label">Return</span></a>
+            <a href="/expense-management" class="nav-item {% if request.path == '/expense-management' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-wallet"></i></span><span class="nav-label">Expense Management</span></a>
+            <a href="/inventory-management" class="nav-item {% if request.path == '/inventory-management' %}active{% endif %}"><span class="nav-icon"><i class="fas fa-warehouse"></i></span><span class="nav-label">Inventory Management</span></a>
+        </nav>
     </div>
-
     <div class="main-wrapper">
         <header>
             <h1>Personal Executive Control Panel</h1>
-            <div style="color: var(--primary-purple); font-weight: 600;">Active Workspace</div>
+            <div style="display:flex;align-items:center;gap:16px;">
+                <span style="color:var(--primary-purple);font-weight:600;">Active Workspace</span>
+                <a href="/logout" style="color:#e53e3e;font-weight:600;text-decoration:none;font-size:14px;">Logout</a>
+            </div>
         </header>
-
         <div class="content-container">
             {% block content %}{% endblock %}
         </div>
     </div>
-
+    <script>function toggleSidebar(){document.querySelector('.sidebar').classList.toggle('collapsed');}</script>
 </body>
 </html>

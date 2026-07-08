@@ -1,6 +1,6 @@
 from apps import create_app, login_manager
 from apps.models import User
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for, session
 
 app = create_app()
 
@@ -8,7 +8,7 @@ app = create_app()
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-# 1. LOGIN GATEWAY (Meenakshi's Backend Logic)
+# --- SYSTEM ENTRY GATEWAY ---
 @app.route("/", methods=["GET", "POST"])
 def login():
     error = None
@@ -23,10 +23,16 @@ def login():
 
     return render_template("login.html", error=error)
 
-# 2. YOUR PURPLE DASHBOARD PANEL
+# --- WORKSPACE DASHBOARD VIEW ---
 @app.route("/dashboard")
 def dashboard_page():
     return render_template("dashboard.html")
+
+# --- LOGOUT ---
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 if __name__ == '__main__':
     app.run(debug=True)
