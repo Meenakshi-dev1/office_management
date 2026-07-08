@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Management ERP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Office ERP</h2>
+        <a href="/dashboard" class="active">Dashboard</a>
+        <a href="/masters">System Masters</a>
+        <a href="/transactions">Transactions</a>
+        <a href="/reports">Analytics & Reports</a>
+    </div>
+
+    <div class="main-wrapper">
+        <header>
+            <h1>Personal Executive Control Panel</h1>
+            <div style="color: var(--primary-purple); font-weight: 600;">Active Workspace</div>
+        </header>
+
+        <div class="content-container">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+</body>
+</html>

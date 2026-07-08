@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 style="margin-bottom: 1.5rem; color: var(--dark-purple);">Operational Overview</h2>
+
+<div class="stats-grid">
+    <div class="card">
+        <h3>Bank Balance</h3>
+        <div class="value">$0.00</div>
+    </div>
+    <div class="card accent">
+        <h3>Monthly Sales</h3>
+        <div class="value">$0.00</div>
+    </div>
+    <div class="card">
+        <h3>Customer Outstanding</h3>
+        <div class="value" style="color: #DC2626;">$0.00</div>
+    </div>
+    <div class="card accent">
+        <h3>Vendor Outstanding</h3>
+        <div class="value" style="color: #DC2626;">$0.00</div>
+    </div>
+</div>
+
+<div style="background: white; padding: 2rem; border-radius: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+    <h3 style="color: var(--primary-purple); margin-bottom: 1rem;">Recent Workspace Activity</h3>
+    <p style="color: #6B7280;">Welcome! Team framework initialized completely. Select a module from the left sidebar to start working.</p>
+</div>
+{% endblock %}
