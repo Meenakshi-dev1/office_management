@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for cat, msg in messages %}
+<div style="padding:10px 16px;border-radius:8px;margin-bottom:14px;font-size:0.88rem;font-weight:600;background:{% if cat=='error' %}#fee2e2;color:#991b1b{% else %}#d1fae5;color:#065f46{% endif %};">{{ msg }}</div>
+{% endfor %}{% endif %}{% endwith %}
+
+<div id="listView" style="display:block;">
+  <div style="min-height:100%;background:linear-gradient(135deg,#f5e8ff 0%,#fce4ec 50%,#f3e8ff 100%);padding:20px;border-radius:16px;">
+    
+    <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+      <input type="text" placeholder="Search Customer/Phone Number" 
+        style="padding:10px 20px; border-radius:30px; border:1.5px solid #cbd5e1; font-size:0.88rem; width:280px; outline:none; background:#fff; color:#374151;">
+      
+      <button type="button" style="padding:10px 24px; border-radius:30px; background:#fff; color:#1e293b; border:1.5px solid #cbd5e1; font-weight:700; cursor:pointer; font-size:0.88rem;">Search</button>
+      
+      <button type="button" onclick="showForm()" style="padding:10px 24px;border-radius:30px;background:linear-gradient(135deg,#7b2ff7,#c026d3);color:#fff;border:none;font-weight:700;cursor:pointer;font-size:0.88rem;">Add New(+)</button>
+      
+      <button type="button" onclick="deleteSelectedListRows()" 
+        style="width:40px; height:40px; border-radius:50%; background:#ef4444; color:#fff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.1rem; box-shadow:0 4px 10px rgba(239,68,68,0.2); transition:0.2s;" 
+        onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">🗑️</button>
+    </div>
+
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(120,60,200,0.08);">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="background:linear-gradient(90deg,#f3e0ff,#fce4f4);border-bottom:2px solid #e8d0f5;">
+            <th style="padding:14px 10px;text-align:left;width:50px;">
+              <input type="checkbox" id="selectAllListRows" onclick="toggleAllListRows(this)" style="cursor:pointer; transform: scale(1.1);">
+            </th>
+            <th style="padding:14px 10px;text-align:left;font-size:0.83rem;font-weight:700;color:#5b21b6;">Quote No</th>
+            <th style="padding:14px 10px;text-align:left;font-size:0.83rem;font-weight:700;color:#5b21b6;">Customer</th>
+            <th style="padding:14px 10px;text-align:left;font-size:0.83rem;font-weight:700;color:#5b21b6;">Type</th>
+            <th style="padding:14px 10px;text-align:left;font-size:0.83rem;font-weight:700;color:#5b21b6;">Total</th>
+            <th style="padding:14px 10px;text-align:left;font-size:0.83rem;font-weight:700;color:#5b21b6;">Date</th>
+            <th style="padding:14px 10px;text-align:left;font-size:0.83rem;font-weight:700;color:#5b21b6;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="mainListTbody">
+  {% for q in quotations %}
+  <tr class="list-row" style="border-bottom:1px solid #f5eeff;" onmouseover="this.style.background='#fdf4ff'" onmouseout="this.style.background=''">
+    <td style="padding:12px 10px;width:50px;">
+      <input type="checkbox" class="list-row-checkbox" value="{{ q.id }}" style="cursor:pointer; transform: scale(1.1);">
+    </td>
+    <td class="quote-number-cell" style="padding:12px 10px;font-size:0.87rem;color:#7b2ff7;font-weight:600;">QT-{{ '%03d'|format(q.id) }}</td>
+    <td style="padding:12px 10px;font-size:0.87rem;color:#374151;">{{ q.customer.name if q.customer else '-' }}</td>
+    <td style="padding:12px 10px;font-size:0.87rem;color:#374151;">{{ q.quote_type }}</td>
+    <td style="padding:12px 10px;font-size:0.87rem;color:#374151;">SGD {{ '%.2f'|format(q.total_amount) }}</td>
+    <td style="padding:12px 10px;font-size:0.87rem;color:#374151;">{{ q.date_created.strftime('%d/%m/%Y') }}</td>
+    <td style="padding:12px 10px;">
+      <span style="padding:4px 14px;border-radius:20px;font-size:0.78rem;font-weight:600;
+        background:{% if q.status=='Approved' %}#d1fae5{% elif q.status=='Rejected' %}#fee2e2{% else %}#fef9c3{% endif %};
+        color:{% if q.status=='Approved' %}#065f46{% elif q.status=='Rejected' %}#991b1b{% else %}#854d0e{% endif %};">
+        {{ q.status }}
+      </span>
+    </td>
+  </tr>
+  {% else %}
+  <tr>
+    <td colspan="7" style="padding:30px;text-align:center;color:#aaa;">No quotations yet.</td>
+  </tr>
+  {% endfor %}
+</tbody>
+      </table>
+    </div>
+    <p style="margin-top:12px;font-size:0.85rem;color:#6b7280;">Total Records : <span id="totalRecordsCount">1</span></p>
+  </div>
+</div>
+
+<div id="formView" style="display:none;">
+  <div style="min-height:100%;background:linear-gradient(135deg,#f5e8ff 0%,#fce4ec 50%,#f3e8ff 100%);padding:20px;border-radius:16px;">
+
+    <form method="POST" action="/quotation/save">
+      <div style="background:#fff;border-radius:16px;padding:28px 32px;margin-bottom:24px;box-shadow:0 2px 16px rgba(120,60,200,0.08);">
+        <h3 style="font-size:1.05rem;font-weight:700;color:#1e1b4b;margin:0 0 4px 0;">Quotation Header</h3>
+        <div style="border-bottom:3px solid #f59e0b;width:90px;margin-bottom:22px;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;">Quote No</label>
+            <input id="quoteNoField" name="quote_no" value=""
+              style="width:100%;padding:12px 16px;border-radius:10px;border:1.5px solid #e0d0f5;background:#fff;font-size:0.9rem;outline:none;color:#374151;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;">Date</label>
+            <input name="date" type="date" id="quoteDate"
+              style="width:100%;padding:12px 16px;border-radius:10px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.9rem;outline:none;color:#374151;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;">Valid Until</label>
+            <input name="valid_until" type="date" id="validUntil"
+              style="width:100%;padding:12px 16px;border-radius:10px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.9rem;outline:none;color:#374151;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;">Customer</label>
+            <select name="customer_id" required
+              style="width:100%;padding:12px 16px;border-radius:10px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.9rem;outline:none;color:#374151;box-sizing:border-box;cursor:pointer;">
+              <option value="">Select Customer</option>
+              {% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+              <option value="test-client">iLogic Tech Test Client</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;">Quote Type</label>
+            <select name="quote_type" required
+              style="width:100%;padding:12px 16px;border-radius:10px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.9rem;outline:none;color:#374151;box-sizing:border-box;cursor:pointer;">
+              <option value="Single">Single</option>
+              <option value="Bundled">Bundled</option>
+              <option value="FOC">FOC</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;">Status</label>
+            <select name="status"
+              style="width:100%;padding:12px 16px;border-radius:10px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.9rem;outline:none;color:#374151;box-sizing:border-box;cursor:pointer;">
+              <option value="Draft">Draft</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#fff;border-radius:16px;padding:28px 32px;margin-bottom:24px;box-shadow:0 2px 16px rgba(120,60,200,0.08);">
+        <h3 style="font-size:1.05rem;font-weight:700;color:#1e1b4b;margin:0 0 4px 0;">Quotation Lines</h3>
+        <div style="border-bottom:3px solid #f59e0b;width:90px;margin-bottom:20px;"></div>
+
+        <div style="border-radius:12px;overflow:hidden;border:1.5px solid #e8d0f5;margin-bottom:16px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="background:linear-gradient(90deg,#7b2ff7,#c026d3);color:#fff;">
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;width:75px;display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" id="selectAllLines" onclick="toggleAllLines(this)" style="cursor:pointer; transform: scale(1.1);">
+                  <span>#</span>
+                </th>
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;">Item</th>
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;width:120px;">Serial No</th>
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;width:70px;">Qty</th>
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;width:110px;">Unit Price</th>
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;width:100px;">Discount %</th>
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;width:110px;">Total</th>
+                <th style="padding:12px 10px;text-align:left;font-size:0.8rem;width:100px;">Type</th>
+              </tr>
+            </thead>
+            <tbody id="lineItems">
+              <tr class="line-row" style="border-bottom:1px solid #f5eeff;">
+                <td style="padding:10px 10px;font-size:0.85rem;color:#374151;font-weight:600;display:flex;align-items:center;gap:10px;">
+                  <input type="checkbox" class="line-checkbox" style="cursor:pointer; transform: scale(1.1);">
+                  <span class="row-number">1</span>
+                </td>
+                <td style="padding:8px 6px;">
+                  <select name="product_id[]" onchange="fillPrice(this)"
+                    style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.83rem;outline:none;cursor:pointer;">
+                    <option value="">Select Product</option>
+                    {% for p in products %}<option value="{{ p.id }}" data-price="{{ p.base_price }}">{{ p.name }}</option>{% endfor %}
+                    <option value="test-1" data-price="150">Premium LED Profile Track</option>
+                    <option value="test-2" data-price="85">Modern Wall Sconce</option>
+                  </select>
+                </td>
+                <td style="padding:8px 6px;">
+                  <input type="text" name="serial_no[]" placeholder="SN-XXX"
+                    style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.83rem;outline:none;box-sizing:border-box;">
+                </td>
+                <td style="padding:8px 6px;">
+                  <input type="number" name="quantity[]" value="1" min="1" oninput="calcRow(this)"
+                    style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.83rem;outline:none;box-sizing:border-box;">
+                </td>
+                <td style="padding:8px 6px;">
+                  <input type="number" name="unit_price[]" value="1" step="1" min="0" oninput="calcRow(this)"
+                    style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.83rem;outline:none;box-sizing:border-box;">
+                </td>
+                <td style="padding:8px 6px;">
+                  <input type="number" name="discount[]" value="0" min="0" max="100" oninput="calcRow(this)"
+                    style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.83rem;outline:none;box-sizing:border-box;">
+                </td>
+                <td style="padding:10px 10px;font-size:0.85rem;color:#374151;font-weight:600;" class="row-total">SGD 1.00</td>
+                <td style="padding:8px 6px;">
+                  <select name="line_type[]"
+                    style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #e0d0f5;background:#f9f5ff;font-size:0.83rem;outline:none;cursor:pointer;">
+                    <option value="Single">Single</option>
+                    <option value="Bundled">Bundled</option>
+                    <option value="FOC">FOC</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-bottom:20px;">
+          <button type="button" onclick="addRow()"
+            style="background:#ede9fe;color:#5b21b6;border:1.5px solid #c4b5fd;padding:9px 24px;border-radius:30px;cursor:pointer;font-weight:600;font-size:0.85rem;transition:0.2s;" onmouseover="this.style.background='#ddd6fe'" onmouseout="this.style.background='#ede9fe'">+ Add Line</button>
+          
+          <button type="button" onclick="deleteSelectedLines()"
+            style="background:#fee2e2;color:#991b1b;border:1.5px solid #fca5a5;padding:9px 24px;border-radius:30px;cursor:pointer;font-weight:600;font-size:0.85rem;transition:0.2s;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'">🗑️ Delete Selected</button>
+        </div>
+
+        <div style="background:#f9f5ff;border-radius:12px;padding:16px 24px;display:flex;gap:40px;flex-wrap:wrap;align-items:center;">
+          <div><span style="font-size:0.88rem;font-weight:600;color:#374151;">Sub Total: </span><span id="subTotal" style="color:#5b21b6;font-weight:700;">SGD 1.00</span></div>
+          <div><span style="font-size:0.88rem;font-weight:600;color:#374151;">GST (9%): </span><span id="gstTotal" style="color:#5b21b6;font-weight:700;">SGD 0.09</span></div>
+          <div style="margin-left:auto;"><span style="font-size:0.95rem;font-weight:700;color:#374151;">Grand Total: </span><span id="grandTotal" style="color:#7b2ff7;font-weight:800;font-size:1.1rem;">SGD 1.09</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button type="button" onclick="showList()"
+          style="padding:11px 28px;border-radius:30px;background:#e5e7eb;color:#374151;border:none;font-weight:600;cursor:pointer;font-size:0.9rem;">Cancel</button>
+        <button type="submit" name="action" value="draft"
+          style="padding:11px 28px;border-radius:30px;background:linear-gradient(135deg,#7b2ff7,#c026d3);color:#fff;border:none;font-weight:700;cursor:pointer;font-size:0.9rem;">Save Draft</button>
+        <button type="submit" name="action" value="approved"
+          style="padding:11px 28px;border-radius:30px;background:linear-gradient(135deg,#7b2ff7,#c026d3);color:#fff;border:none;font-weight:700;cursor:pointer;font-size:0.9rem;">Approve</button>
+        <button type="button" onclick="showList()"
+          style="padding:11px 28px;border-radius:30px;background:#e5e7eb;color:#374151;border:none;font-weight:600;cursor:pointer;font-size:0.9rem;">Reject</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+function showForm(){
+  document.getElementById('listView').style.display = 'none';
+  document.getElementById('formView').style.display = 'block';
+  
+  const cells = document.querySelectorAll('.quote-number-cell');
+  let maxNum = 0;
+  
+  cells.forEach(cell => {
+    const text = cell.textContent.trim();
+    const match = text.match(/QT-(\d+)/i);
+    if (match) {
+      const num = parseInt(match[1], 10);
+      if (num > maxNum) maxNum = num;
+    }
+  });
+  
+  const nextNum = maxNum + 1;
+  const uniqueCode = "QT-" + String(nextNum).padStart(3, '0');
+  document.getElementById('quoteNoField').value = uniqueCode;
+}
+
+function showList(){
+  document.getElementById('formView').style.display = 'none';
+  document.getElementById('listView').style.display = 'block';
+}
+
+window.addEventListener('DOMContentLoaded', function(){
+  const today = new Date();
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('quoteDate').value = fmt(today);
+  const valid = new Date(today);
+  valid.setDate(valid.getDate() + 14);
+  document.getElementById('validUntil').value = fmt(valid);
+  reindexListRows();
+  updateTotals();
+});
+
+function toggleAllListRows(master) {
+  const checkboxes = document.querySelectorAll('.list-row-checkbox');
+  checkboxes.forEach(cb => cb.checked = master.checked);
+}
+
+// --- UPDATED PERSISTENT BULK SELECTION ENGINE (AJAX CONNECTED) ---
+function deleteSelectedListRows() {
+  const selected = document.querySelectorAll('.list-row-checkbox:checked');
+  if (selected.length === 0) {
+    alert("Please select at least one quotation row to delete.");
+    return;
+  }
+  
+  if (confirm(`Are you sure you want to delete the ${selected.length} selected quotation(s) permanently from the database?`)) {
+    // Parse values and drop empty mock indicators out of database payload scope
+    const idsToDelete = Array.from(selected)
+      .map(cb => cb.value)
+      .filter(val => val && val !== 'fallback-mock');
+
+    if (idsToDelete.length > 0) {
+      // Send background AJAX request directly to Flask database controller channel
+      fetch('/quotation/delete-bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: idsToDelete })
+      })
+      .then(response => {
+        if (response.ok) {
+          window.location.reload(); // Refresh viewport to pull fresh database records state
+        } else {
+          alert("Error: Server was unable to delete records from SQLite storage.");
+        }
+      })
+      .catch(err => {
+        console.error("AJAX Error:", err);
+        alert("Network disconnection occurred while attempting transaction update.");
+      });
+    } else {
+      // Fallback fallback removal handle execution path if it's just mock interface layout data
+      selected.forEach(cb => cb.closest('tr.list-row').remove());
+      document.getElementById('selectAllListRows').checked = false;
+      reindexListRows();
+    }
+  }
+}
+
+function reindexListRows() {
+  const rows = document.querySelectorAll('tr.list-row');
+  document.getElementById('totalRecordsCount').textContent = rows.length;
+  
+  if (rows.length === 0) {
+    const tbody = document.querySelector('#listView tbody');
+    tbody.innerHTML = '<tr><td colspan="7" style="padding:30px;text-align:center;color:#aaa;">No quotations yet.</td></tr>';
+  }
+}
+
+function fillPrice(sel){
+  const opt = sel.options[sel.selectedIndex];
+  const row = sel.closest('tr');
+  if(opt.value !== "") {
+    row.querySelector('[name="unit_price[]"]').value = parseFloat(opt.dataset.price || 1).toFixed(0);
+  }
+  calcRow(sel);
+}
+
+function addRow(){
+  const tbody = document.getElementById('lineItems');
+  const referenceRow = tbody.querySelector('tr.line-row');
+  if(!referenceRow) return;
+
+  const clone = referenceRow.cloneNode(true);
+  clone.querySelector('.line-checkbox').checked = false;
+  clone.querySelector('[name="product_id[]"]').selectedIndex = 0;
+  clone.querySelector('[name="serial_no[]"]').value = '';
+  clone.querySelector('[name="quantity[]"]').value = 1;
+  clone.querySelector('[name="unit_price[]"]').value = 1;
+  clone.querySelector('[name="discount[]"]').value = 0;
+  clone.querySelector('.row-total').textContent = 'SGD 1.00';
+  clone.querySelector('[name="line_type[]"]').selectedIndex = 0;
+  
+  tbody.appendChild(clone);
+  reindexLines();
+  updateTotals();
+}
+
+function toggleAllLines(master) {
+  const checkboxes = document.querySelectorAll('.line-checkbox');
+  checkboxes.forEach(cb => cb.checked = master.checked);
+}
+
+function deleteSelectedLines() {
+  const selectedCheckboxes = document.querySelectorAll('.line-checkbox:checked');
+  const allRows = document.querySelectorAll('#lineItems tr.line-row');
+  
+  if(selectedCheckboxes.length === 0) {
+    alert("Please select at least one item row to delete.");
+    return;
+  }
+  if(selectedCheckboxes.length === allRows.length) {
+    alert("Cannot remove all rows. At least one sequence row must remain.");
+    return;
+  }
+  selectedCheckboxes.forEach(cb => {
+    cb.closest('tr.line-row').remove();
+  });
+  document.getElementById('selectAllLines').checked = false;
+  reindexLines();
+  updateTotals();
+}
+
+function reindexLines() {
+  const rows = document.querySelectorAll('#lineItems tr.line-row');
+  rows.forEach((row, index) => {
+    row.querySelector('.row-number').textContent = index + 1;
+  });
+}
+
+function calcRow(el){
+  const row = el.closest('tr');
+  const qty   = parseFloat(row.querySelector('[name="quantity[]"]').value) || 0;
+  const price = parseFloat(row.querySelector('[name="unit_price[]"]').value) || 0;
+  const disc  = parseFloat(row.querySelector('[name="discount[]"]').value) || 0;
+  row.querySelector('.row-total').textContent = 'SGD ' + (qty * price * (1 - disc / 100)).toFixed(2);
+  updateTotals();
+}
+
+function updateTotals(){
+  let sub = 0;
+  document.querySelectorAll('.row-total').forEach(el => {
+    sub += parseFloat(el.textContent.replace('SGD ','')) || 0;
+  });
+  const gst = sub * 0.09;
+  document.getElementById('subTotal').textContent   = 'SGD ' + sub.toFixed(2);
+  document.getElementById('gstTotal').textContent   = 'SGD ' + gst.toFixed(2);
+  document.getElementById('grandTotal').textContent = 'SGD ' + (sub + gst).toFixed(2);
+}
+</script>
+{% endblock %}
